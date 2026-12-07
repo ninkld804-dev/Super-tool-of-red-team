@@ -5,6 +5,7 @@ import sys
 from .checks import replay_check, tamper_check
 from .client import RestJsonClient
 from .config import load
+from .static_scan import scan_apk
 
 CHECKS = {"tamper": tamper_check, "replay": replay_check}
 
@@ -19,6 +20,9 @@ def run(cfg, dry_run=True):
     for req in cfg["requests"]:
         for fn in CHECKS.values():
             findings.extend(fn(client, req))
+    # Static scan reads a local file only (no network), so it runs in dry-run too.
+    if cfg.get("apk_path"):
+        findings.extend(scan_apk(cfg["apk_path"]))
     return findings, client
 
 
@@ -41,8 +45,12 @@ def main(argv=None):
             "findings": findings,
         }, f, indent=2)
 
+    by_cat = {}
+    for f in findings:
+        by_cat[f.get("category", "?")] = by_cat.get(f.get("category", "?"), 0) + 1
     mode = "LIVE" if args.live else "DRY-RUN (nothing sent)"
-    print(f"[{mode}] sent={client.sent} findings={len(findings)} -> {args.out}")
+    cats = " ".join(f"{k}={v}" for k, v in sorted(by_cat.items())) or "none"
+    print(f"[{mode}] sent={client.sent} findings={len(findings)} [{cats}] -> {args.out}")
     return 0
 
 

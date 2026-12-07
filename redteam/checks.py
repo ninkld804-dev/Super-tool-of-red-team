@@ -37,6 +37,7 @@ def tamper_check(client, req):
             if _accepted(resp):
                 findings.append({
                     "check": "tamper",
+                    "category": "server-validation",
                     "request": req["name"],
                     "field": field,
                     "mutation": label,
@@ -64,6 +65,7 @@ def replay_check(client, req):
     if _accepted(r1) and _accepted(r2):
         return [{
             "check": "replay",
+            "category": "replay",
             "request": req["name"],
             "severity": "review",
             "detail": ("identical request accepted twice; confirm the action "

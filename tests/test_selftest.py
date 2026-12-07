@@ -37,8 +37,22 @@ def main():
     assert "replay" in kinds, "should flag non-idempotent action"
 
     srv.shutdown()
-    print(f"SELF-TEST PASS: dry-run safe, {len(findings)} findings on mock, "
-          f"sent={client.sent}")
+
+    # 3) static APK scan catches a secret and an endpoint baked into the client.
+    import tempfile
+    import zipfile
+    from redteam.static_scan import scan_apk
+    apk = os.path.join(tempfile.mkdtemp(), "fake.apk")
+    with zipfile.ZipFile(apk, "w") as z:
+        z.writestr("res/values/strings.xml",
+                   "<string>key=AKIAFAKEFAKEFAKE1234 url=https://api.example.com/v1</string>")
+    sf = scan_apk(apk)
+    sf_kinds = {f["kind"] for f in sf}
+    assert "aws_access_key" in sf_kinds, "should find baked-in AWS-style key"
+    assert "url" in sf_kinds, "should find baked-in endpoint"
+
+    print(f"SELF-TEST PASS: dry-run safe, {len(findings)} network findings, "
+          f"{len(sf)} static findings, sent={client.sent}")
 
 
 if __name__ == "__main__":
