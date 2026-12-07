@@ -1,4 +1,5 @@
 import json
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +36,7 @@ class RestJsonClient:
         self.dry_run = dry_run
         self.max_requests = max_requests
         self.sent = 0
+        self._lock = threading.Lock()
 
     def send(self, method, path, headers, body):
         if path.startswith(("http://", "https://")):
@@ -50,14 +52,18 @@ class RestJsonClient:
                 "would_send": {"method": method, "url": url, "body": body},
             }))
 
-        if self.sent >= self.max_requests:
-            raise RuntimeError("max_requests reached (safety cap)")
+        with self._lock:
+            if self.sent >= self.max_requests:
+                raise RuntimeError("max_requests reached (safety cap)")
+            self.sent += 1
         time.sleep(self.rate)
 
-        payload = json.dumps(body).encode() if body is not None else None
+        if isinstance(body, str):
+            payload = body.encode()  # raw body, sent as-is
+        else:
+            payload = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=payload, method=method,
                                      headers=headers or {})
-        self.sent += 1
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 return Response(r.status, r.read().decode(errors="replace"))

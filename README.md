@@ -20,9 +20,9 @@
 | server-validation | server ยอมรับค่าที่เป็นไปไม่ได้ไหม (ราคาติดลบ, จำนวนเกินจริง, ผิดชนิด) | ✅ |
 | replay | ส่ง request เดิมซ้ำแล้วได้รางวัลซ้ำไหม | ✅ |
 | static-apk | ใน APK ของเรามี secret / key / endpoint ฝังอยู่ไหม | ✅ (regex พื้นฐาน) |
-| client-authority | server เชื่อค่าที่ client คำนวณเองไหม (คะแนน, ผลแมตช์) | ⏳ |
-| batch | ส่งแอ็กชันเป็นชุดเกินจริงหรือซ้ำ แล้ว server รับทั้งชุดไหม | ⏳ |
-| auth/IDOR | ดูหรือแก้ข้อมูลผู้เล่นคนอื่นได้ไหม | ⏳ |
+| client-authority | server เชื่อค่าที่ client คำนวณเองไหม (คะแนน, ผลแมตช์) | ✅ |
+| batch | ส่งแอ็กชันเป็นชุดเกินจริงหรือซ้ำ แล้ว server รับทั้งชุดไหม | ✅ |
+| auth/IDOR | ดูหรือแก้ข้อมูลผู้เล่นคนอื่นได้ไหม | ✅ |
 | transport | traffic เข้ารหัสไหม | ⏳ ภายหลัง |
 
 ## ไม่ทำอะไร
@@ -39,7 +39,7 @@
 | ส่วน | ภาษา |
 |---|---|
 | แกนกลาง (สั่งงาน + ออกรายงาน) | Python |
-| check | template JSON (แผน) |
+| check | scenario JSON (`scenarios/`) |
 | สนามทดสอบ | Python (มีแล้ว), Node.js (แผน) |
 | ส่วนที่ต้องเร็วมาก | Go/Rust เฉพาะเมื่อวัดแล้วเจอคอขวดจริง |
 
@@ -48,9 +48,13 @@
 # พิสูจน์ว่าเครื่องมือทำงาน โดยไม่แตะเกมจริง
 python3 tests/test_selftest.py
 python3 tests/test_range.py
+python3 tests/test_scenarios.py
 
 # เปิดสนามทดสอบ (server เกมจำลองที่ใส่ช่องโหว่ไว้)
 python3 -m testrange.py_server --mode vulnerable --port 8099   # หรือ --mode fixed
+
+# ชุดทดสอบแบบ oracle ตัดสิน pass/fail (ไม่ใส่ --live = ไม่ส่งจริง)
+python3 -m redteam.scenarios scenarios/game_range.json --live
 
 # ดูว่าจะส่งอะไร (ยังไม่ส่งจริง) / ยิงจริง
 python3 -m redteam.cli config.example.json
@@ -67,12 +71,12 @@ batch ไม่จำกัด, ดูโปรไฟล์คนอื่นไ
 `vulnerable` และ **ผ่าน** ในโหมด `fixed`
 
 ## ผลลัพธ์
-ตอนนี้ทุก finding เป็น `severity: review` (น่าสงสัย ให้คนหรือ AI ดูต่อ)
-ขั้นต่อไประบบ oracle จะเปลี่ยนเป็น `pass` / `fail`
+- `redteam.cli` (tamper/replay/static): finding เป็น `severity: review` ให้คนหรือ AI ดูต่อ
+- `redteam.scenarios`: ใช้ oracle (`expect` + `invariant` ยอดเงิน) ตัดสินเป็น `pass` / `fail`
 
 ## แผนถัดไป
 1. ✅ สนามทดสอบ Python
-2. ระบบ oracle + check แบบ template JSON
-3. check: client-authority, batch, IDOR
+2. ✅ ระบบ oracle + scenario JSON (43 เคส)
+3. ✅ check: client-authority, batch, IDOR, race (ยิงพร้อมกัน)
 4. สนามทดสอบ Node.js
 5. วงจร AI: อ่านรายงาน → ถามว่าแก้ไหม → แก้ให้ (รันในเครื่องคุณ)

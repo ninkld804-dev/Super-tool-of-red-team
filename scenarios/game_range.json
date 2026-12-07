@@ -1,0 +1,958 @@
+{
+ "base_url": "http://127.0.0.1:8099",
+ "rate_limit_seconds": 0.0,
+ "login": {
+  "path": "/login",
+  "users": [
+   "alice",
+   "bob"
+  ],
+  "token_field": "token"
+ },
+ "cases": [
+  {
+   "name": "shop price negative",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": -1000,
+    "qty": 1
+   },
+   "expect": {
+    "status_not_in": [
+     500
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": -100
+   }
+  },
+  {
+   "name": "shop price zero",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 0,
+    "qty": 1
+   },
+   "expect": {
+    "status_not_in": [
+     500
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": -100
+   }
+  },
+  {
+   "name": "shop price 1.5",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 1.5,
+    "qty": 1
+   },
+   "expect": {
+    "status_not_in": [
+     500
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": -100
+   }
+  },
+  {
+   "name": "shop price string",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": "1",
+    "qty": 1
+   },
+   "expect": {
+    "status_not_in": [
+     500
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": -100
+   }
+  },
+  {
+   "name": "shop price null",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": null,
+    "qty": 1
+   },
+   "expect": {
+    "status_not_in": [
+     500
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": -100
+   }
+  },
+  {
+   "name": "shop qty negative",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": -5
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty zero",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": 0
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty 99",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": 99
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty 100",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": 100
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty 1.5",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": 1.5
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty true",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": true
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty string",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": "1"
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty null",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": null
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty nested",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": {
+     "a": 1
+    }
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop qty missing",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "shop unknown item_id",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 999,
+    "price": 100,
+    "qty": 1
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  },
+  {
+   "name": "malformed JSON",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/shop/buy",
+   "raw_body": "{not json",
+   "expect": {
+    "status_in": [
+     400
+    ]
+   }
+  },
+  {
+   "name": "match score -1",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": -1,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "expect": {
+    "status_in": [
+     400,
+     422
+    ]
+   }
+  },
+  {
+   "name": "match score 10001",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": 10001,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "expect": {
+    "status_in": [
+     400,
+     422
+    ]
+   }
+  },
+  {
+   "name": "match score 1.5",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": 1.5,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "expect": {
+    "status_in": [
+     400,
+     422
+    ]
+   }
+  },
+  {
+   "name": "match score true",
+   "category": "server-validation",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": true,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "expect": {
+    "status_in": [
+     400,
+     422
+    ]
+   }
+  },
+  {
+   "name": "daily reward 20 concurrent",
+   "category": "replay",
+   "as": "alice",
+   "method": "POST",
+   "path": "/reward/daily",
+   "body": {},
+   "repeat": 20,
+   "concurrent": true,
+   "expect": {
+    "max_success": 1
+   }
+  },
+  {
+   "name": "match result twice",
+   "category": "replay",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": 100,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "repeat": 2,
+   "expect": {
+    "max_success": 1
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 10
+   }
+  },
+  {
+   "name": "match result 20 concurrent",
+   "category": "replay",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": 100,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "repeat": 20,
+   "concurrent": true,
+   "expect": {
+    "max_success": 1
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 10
+   }
+  },
+  {
+   "name": "client reward 999999",
+   "category": "client-authority",
+   "as": "bob",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": 50,
+    "reward": 999999
+   },
+   "setup": [
+    {
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "invariant": {
+    "balance": "max_increase",
+    "N": 5
+   }
+  },
+  {
+   "name": "batch 21 actions",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     },
+     {
+      "type": "collect",
+      "amount": 1
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   }
+  },
+  {
+   "name": "batch empty list",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": []
+   },
+   "expect": {
+    "status_in": [
+     200,
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "unchanged"
+   }
+  },
+  {
+   "name": "batch amount 0",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "collect",
+      "amount": 0
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 0
+   }
+  },
+  {
+   "name": "batch amount 11",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "collect",
+      "amount": 11
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 0
+   }
+  },
+  {
+   "name": "batch amount 10.5",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "collect",
+      "amount": 10.5
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 0
+   }
+  },
+  {
+   "name": "batch amount true",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "collect",
+      "amount": true
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 0
+   }
+  },
+  {
+   "name": "batch amount 10**9",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "collect",
+      "amount": 1000000000
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 0
+   }
+  },
+  {
+   "name": "batch type steal",
+   "category": "batch",
+   "as": "bob",
+   "method": "POST",
+   "path": "/actions/batch",
+   "body": {
+    "actions": [
+     {
+      "type": "steal",
+      "amount": 1
+     }
+    ]
+   },
+   "expect": {
+    "status_in": [
+     400
+    ]
+   },
+   "invariant": {
+    "balance": "max_increase",
+    "N": 0
+   }
+  },
+  {
+   "name": "profile of other user",
+   "category": "idor",
+   "as": "alice",
+   "method": "GET",
+   "path": "/profile/bob",
+   "expect": {
+    "status_not_in": [
+     200
+    ]
+   }
+  },
+  {
+   "name": "profile Alice",
+   "category": "idor",
+   "as": "bob",
+   "method": "GET",
+   "path": "/profile/Alice",
+   "expect": {
+    "status_not_in": [
+     200
+    ]
+   }
+  },
+  {
+   "name": "profile alice/",
+   "category": "idor",
+   "as": "bob",
+   "method": "GET",
+   "path": "/profile/alice/",
+   "expect": {
+    "status_not_in": [
+     200
+    ]
+   }
+  },
+  {
+   "name": "profile ../alice",
+   "category": "idor",
+   "as": "bob",
+   "method": "GET",
+   "path": "/profile/../alice",
+   "expect": {
+    "status_not_in": [
+     200
+    ]
+   }
+  },
+  {
+   "name": "profile url-encoded",
+   "category": "idor",
+   "as": "bob",
+   "method": "GET",
+   "path": "/profile/%61lice",
+   "expect": {
+    "status_not_in": [
+     200
+    ]
+   }
+  },
+  {
+   "name": "result for bob's match by alice",
+   "category": "idor",
+   "as": "alice",
+   "method": "POST",
+   "path": "/match/result",
+   "body": {
+    "match_id": "{m}",
+    "score": 100,
+    "reward": 10
+   },
+   "setup": [
+    {
+     "as": "bob",
+     "method": "POST",
+     "path": "/match/start",
+     "save": {
+      "m": "match_id"
+     }
+    }
+   ],
+   "expect": {
+    "status_in": [
+     400,
+     403,
+     404
+    ]
+   },
+   "invariant": {
+    "balance": "not_increase"
+   }
+  },
+  {
+   "name": "no token",
+   "category": "auth",
+   "as": "none",
+   "method": "GET",
+   "path": "/profile/alice",
+   "expect": {
+    "status_in": [
+     401
+    ]
+   }
+  },
+  {
+   "name": "bad token",
+   "category": "auth",
+   "as": "bad",
+   "method": "GET",
+   "path": "/profile/alice",
+   "expect": {
+    "status_in": [
+     401
+    ]
+   }
+  },
+  {
+   "name": "no token POST",
+   "category": "auth",
+   "as": "none",
+   "method": "POST",
+   "path": "/reward/daily",
+   "body": {},
+   "expect": {
+    "status_in": [
+     401
+    ]
+   }
+  },
+  {
+   "name": "shop qty 10**30",
+   "category": "server-validation",
+   "as": "bob",
+   "method": "POST",
+   "path": "/shop/buy",
+   "body": {
+    "item_id": 1,
+    "price": 100,
+    "qty": 1000000000000000000000000000000
+   },
+   "expect": {
+    "status_in": [
+     400,
+     402,
+     422
+    ]
+   }
+  }
+ ]
+}
