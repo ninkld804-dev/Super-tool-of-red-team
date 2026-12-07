@@ -1,0 +1,15 @@
+{
+  "base_url": "http://127.0.0.1:8099",
+  "rate_limit_seconds": 0.2,
+  "requests": [
+    {
+      "name": "buy_item",
+      "method": "POST",
+      "path": "/api/buy",
+      "headers": {"Content-Type": "application/json", "Authorization": "Bearer PUT_TEST_TOKEN_HERE"},
+      "body": {"item_id": 10, "price": 100, "qty": 1},
+      "tamper_fields": ["price", "qty"],
+      "expect_idempotent": true
+    }
+  ]
+}
